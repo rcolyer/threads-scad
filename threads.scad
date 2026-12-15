@@ -358,7 +358,7 @@ module ScrewHole(outer_diam, height, position=[0,0,0], rotation=[0,0,0], pitch=0
   pitch = (pitch==0) ? ThreadPitch(outer_diam) : pitch;
 
   difference() {
-    children();
+    if ($children) children();
     translate(position)
       rotate(rotation)
       translate([0, 0, -extra_height/2])
