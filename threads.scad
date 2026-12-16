@@ -4,7 +4,7 @@
 //
 // https://www.thingiverse.com/thing:1686322
 //
-// v2.1.1
+// v2.2.0
 
 
 default_screw_resolution = 0.2; // in mm; override by setting $screw_resolution
@@ -354,16 +354,18 @@ module ScrewHole(outer_diam, height, position=[0,0,0], rotation=[0,0,0], pitch=0
   assert(is_num(outer_diam), "ScrewHole outer_diam parameter must be a number");
   assert(is_num(height), "ScrewHole height parameter must be a number");
 
-  extra_height = 0.001 * height;
+  extra_height = max(0.04, 0.25 * tolerance);
   pitch = (pitch==0) ? ThreadPitch(outer_diam) : pitch;
 
   difference() {
     if ($children) children();
     translate(position)
       rotate(rotation)
-      translate([0, 0, -extra_height/2])
+      translate([0, 0, -0.02])
       ScrewThread(1.01*outer_diam + 1.25*tolerance, height + extra_height,
-        pitch, tooth_angle, tolerance, tooth_height=tooth_height, tip_height=tip_height, tip_min_fract=tip_min_fract);
+        pitch, tooth_angle, tolerance, tooth_height=tooth_height,
+        tip_height=(tip_height==0 ? 0 : tip_height + extra_height),
+        tip_min_fract=min(1, tip_min_fract+0.5*tolerance/outer_diam));
   }
 }
 
@@ -677,13 +679,16 @@ module Demo() {
 module ThreadCheck() {
   d=5;
   h=10;
+  tip_height = 5;
+  tip_min_fract = 0.2;
   intersection() {
     union() {
-      ScrewThread(d, h);
-      ScrewHole(d, h)
-      cylinder(d=h,h=h);
+      translate([0, 0, -0.02]) // internal overlap buffer
+        ScrewThread(d, h, tip_height=tip_height, tip_min_fract=tip_min_fract);
+      ScrewHole(d, h, tip_height=tip_height, tip_min_fract=tip_min_fract)
+        cylinder(d=h,h=h+1);
     }
-    cube(h);
+    cube(h+1);
   }
 }
 
